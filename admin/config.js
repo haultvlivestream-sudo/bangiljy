@@ -6,7 +6,7 @@ window.IHYA_CONFIG = {
   // Cadangan manual: isi ID video live (bagian setelah v= di link YouTube) bila daftar otomatis gagal.
   fallbackVideoIds: [],
   // Isi dari Supabase > Project Settings > API (aman dipublikasikan, ini kunci "publishable"/anon).
-  supabase: { url: "", key: "", table: "site_content", rowId: "main", bucket: "portfolio" },
+  supabase: { url: "https://knjeygdckuaekqjepspc.supabase.co", key: "sb_publishable_TWu2RVsHoTSlvRZPSF0ziw_Qmokmdaz", table: "site_content", rowId: "main", bucket: "portfolio" },
   autoplayMs: 3500,
   livePollMs: 60000
 };
