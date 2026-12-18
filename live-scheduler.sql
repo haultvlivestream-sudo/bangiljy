@@ -24,8 +24,8 @@ create table if not exists public.live_schedules (
 alter table public.live_schedules enable row level security;
 drop policy if exists "admin kelola jadwal" on public.live_schedules;
 create policy "admin kelola jadwal" on public.live_schedules for all to authenticated
-  using ((auth.jwt() ->> 'email') = 'GANTI_EMAIL_ADMIN')
-  with check ((auth.jwt() ->> 'email') = 'GANTI_EMAIL_ADMIN');
+  using ((auth.jwt() ->> 'email') = 'muhammadsaidromadhon77@gmail.com')
+  with check ((auth.jwt() ->> 'email') = 'muhammadsaidromadhon77@gmail.com');
 
 create or replace function public.run_due_live_schedules() returns void
 language plpgsql security definer set search_path = public as $fn$
