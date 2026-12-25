@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="id"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex,nofollow">
+<title>Control — IHYA' 7 TV</title><link rel="icon" href="/logoihya7tv.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.469.0"></script>
+<link rel="stylesheet" href="/admin/admin.css">
+<link rel="stylesheet" href="/control/fb-live.css">
+<style>
+.ctl-wrap{padding:clamp(14px,3vw,28px);max-width:1280px;margin:0 auto;width:100%}
+.ctl-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.ctl-filters button{padding:8px 16px;border-radius:99px;border:1px solid var(--border-color,#3a331c);background:transparent;color:inherit;font:600 13px inherit;cursor:pointer}
+.ctl-filters button.active{background:var(--gold-bright,#f2c977);color:#1b1708;border-color:transparent}
+.ctl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.run-card{border:1px solid var(--border-color,#3a331c);border-radius:18px;padding:16px;background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:10px}
+.run-card[hidden]{display:none}
+.rc-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rc-head h3{margin:0;font-size:16px}
+.rc-head{cursor:pointer}.rc-body{display:flex;flex-direction:column;gap:10px}.rc-body[hidden]{display:none}.rc-run{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--border-color,#3a331c);border-radius:12px;padding:10px 12px;margin-bottom:8px}.rc-run a{color:inherit}
+.rc-state{font:700 11px/1 inherit;letter-spacing:.06em;padding:6px 10px;border-radius:99px;white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
+.rc-state::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.rc-state.on{color:#5be38a;background:rgba(91,227,138,.12)}.rc-state.on::before{animation:pl 1.3s infinite}
+.rc-state.off{color:#e0b24a;background:rgba(224,178,74,.12)}.rc-state.none{color:#8d8670;background:rgba(141,134,112,.14)}
+@keyframes pl{50%{opacity:.25}}
+.rc-file{margin:0;font-size:12px;opacity:.6;font-family:monospace}
+.rc-meta{margin:0;font-size:12.5px;line-height:1.6;opacity:.85}
+.rc-fields{display:flex;flex-direction:column;gap:8px}.rc-fields label{font-size:12px;opacity:.75;display:block;margin-bottom:3px}
+.rc-actions{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}.rc-actions .btn{flex:1;justify-content:center;min-width:0}.rc-actions a.btn{flex:0 0 auto}
+.rc-actions .btn:disabled{opacity:.4;cursor:not-allowed}
+.ctl-settings{border:1px solid var(--border-color,#3a331c);border-radius:18px;padding:16px;margin-bottom:20px;background:rgba(255,255,255,.03)}.ctl-settings[hidden]{display:none}.ss-row{display:grid;grid-template-columns:30px 1fr 1fr;gap:10px;align-items:center;margin-bottom:8px}.ss-row b{opacity:.6;text-align:center}@media(max-width:700px){.ss-row{grid-template-columns:26px 1fr}.ss-row select{grid-column:2}}
+.ctl-empty{padding:30px;text-align:center;opacity:.8;border:1px dashed var(--border-color,#3a331c);border-radius:16px}
+</style></head><body class="auth-locked">
+<div class="admin-auth-gate" id="admin-auth-gate"><div class="admin-auth-card">
+<div class="admin-auth-header"><div class="brand-badge"><i data-lucide="radio-tower"></i></div><div><h2 class="admin-auth-title">Login Control IHYA' 7 TV</h2><p class="admin-auth-sub">Gunakan email dan sandi yang sama dengan halaman admin.</p></div></div>
+<div class="admin-auth-loading" id="admin-auth-loading"><span>Memeriksa sesi login...</span></div>
+<form class="admin-auth-form hidden" id="admin-login-form">
+<div class="form-group"><label class="form-label" for="admin-login-email">Email Admin</label><input type="email" class="input-control" id="admin-login-email" required autocomplete="email"></div>
+<div class="form-group"><label class="form-label" for="admin-login-password">Sandi</label><input type="password" class="input-control" id="admin-login-password" required autocomplete="current-password"></div>
+<div class="admin-auth-error hidden" id="admin-login-error"></div>
+<button type="submit" class="btn btn-primary admin-auth-submit" id="admin-login-submit"><i data-lucide="log-in"></i><span>Masuk</span></button>
+<a class="btn btn-secondary admin-auth-back" href="/"><i data-lucide="arrow-left"></i><span>Kembali ke Website</span></a></form></div></div>
+<header class="admin-topbar"><div class="topbar-left"><div class="topbar-brand"><div class="brand-badge"><i data-lucide="radio-tower"></i></div><div><h1 class="brand-title">IHYA' 7 TV Control</h1><span class="brand-sub" id="repo-label">Kelola siaran live dari GitHub Actions</span></div></div></div>
+<div class="topbar-actions"><button type="button" class="btn btn-secondary" id="reload-btn"><i data-lucide="refresh-cw"></i><span>Muat Ulang</span></button>
+<button type="button" class="btn btn-secondary" id="settings-btn"><i data-lucide="settings"></i><span>Atur Script</span></button>
+<a class="btn btn-secondary" href="/admin/"><i data-lucide="layout-dashboard"></i><span>Admin</span></a>
+<div class="admin-user-pill hidden" id="admin-user-pill"><i data-lucide="user-check"></i><span id="admin-user-email"></span></div>
+<button type="button" class="btn btn-danger-soft hidden" id="admin-logout-btn"><i data-lucide="log-out"></i><span>Keluar</span></button></div></header>
+<main class="ctl-wrap"><section class="ctl-settings" id="settings" hidden></section><div class="ctl-filters" id="filters"></div><div class="ctl-grid" id="grid"><div class="ctl-empty">Memuat daftar script...</div></div></main>
+<div class="toast-container" id="toast-container"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/config.js"></script><script src="/control/fb-live.js"></script><script src="/control/yt-live.js"></script><script src="/control/control2.js"></script></body></html>
