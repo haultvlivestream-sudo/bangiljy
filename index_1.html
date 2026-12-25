@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jadwal Live Facebook</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:560px;margin:auto;padding:16px;background:#f4f5f7;color:#1c1e21}
+  form,.card{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px #0002}
+  input,textarea,select{width:100%;box-sizing:border-box;padding:10px;margin:4px 0 12px;border:1px solid #ccd0d5;border-radius:8px;font:inherit}
+  button{padding:10px 14px;border:0;border-radius:8px;background:#1877f2;color:#fff;font:inherit;margin:4px 4px 0 0;cursor:pointer}
+  button.alt{background:#e4e6eb;color:#1c1e21}
+  button.stop{background:#d93025}
+  button:disabled{opacity:.5}
+  code{display:block;word-break:break-all;background:#f0f2f5;padding:8px;border-radius:6px;margin:4px 0}
+  [hidden]{display:none}
+</style>
+</head>
+<body>
+<h1>Jadwal Live Facebook</h1>
+
+<form id="login" hidden>
+  <label>Email<input name="email" type="email" required></label>
+  <label>Password<input name="password" type="password" required></label>
+  <button>Masuk</button>
+</form>
+
+<main id="app" hidden>
+  <form id="create">
+    <label>Judul<input name="title" maxlength="254" required></label>
+    <label>Deskripsi<textarea name="description" rows="3"></textarea></label>
+    <label>Privasi (hanya berlaku untuk profil, Halaman selalu publik)
+      <select name="privacy">
+        <option value="EVERYONE">Publik</option>
+        <option value="ALL_FRIENDS">Teman</option>
+        <option value="SELF">Hanya saya</option>
+      </select>
+    </label>
+    <label>Waktu rencana (opsional)<input name="scheduled_at" type="datetime-local"></label>
+    <button>Simpan jadwal</button>
+  </form>
+  <div id="list"></div>
+</main>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+// Project Supabase (publishable key memang boleh ada di halaman web)
+const db = createClient("https://knjeygdckuaekqjepspc.supabase.co", "sb_publishable_TWu2RVsHoTSlvRZPSF0ziw_Qmokmdaz");
+
+const $ = (s) => document.querySelector(s);
+
+function el(tag, text, attrs = {}) {
+  const node = Object.assign(document.createElement(tag), attrs);
+  if (text) node.textContent = text;
+  return node;
+}
+
+async function call(action, id) {
+  const { data, error } = await db.functions.invoke("fb-jadwal-live", { body: { action, id } });
+  if (error) {
+    const detail = await error.context?.json?.().catch(() => null);
+    throw new Error(detail?.error ?? error.message);
+  }
+  return data;
+}
+
+function button(label, fn, cls = "") {
+  const b = el("button", label, { type: "button", className: cls });
+  b.onclick = async () => {
+    b.disabled = true;
+    try { await fn(); } catch (e) { alert(e.message); }
+    b.disabled = false;
+  };
+  return b;
+}
+
+function copyRow(label, value) {
+  const box = el("div");
+  box.append(el("b", label), el("code", value),
+    button("Salin " + label, () => navigator.clipboard.writeText(value), "alt"));
+  return box;
+}
+
+async function load() {
+  const { data, error } = await db.from("fb_jadwal_live").select("*").order("created_at", { ascending: false });
+  if (error) return alert(error.message);
+  $("#list").replaceChildren(...data.map((r) => {
+    const card = el("div", "", { className: "card" });
+    card.append(el("h3", r.title), el("p", r.description));
+    if (r.scheduled_at) card.append(el("p", "Rencana: " + new Date(r.scheduled_at).toLocaleString("id-ID")));
+
+    if (r.status === "draft") {
+      card.append(
+        button("Mulai Live Otomatis", async () => { await call("start", r.id); await load(); }),
+        button("Hapus", async () => {
+          if (!confirm("Hapus jadwal ini?")) return;
+          await db.from("fb_jadwal_live").delete().eq("id", r.id); await load();
+        }, "alt"),
+      );
+    } else if (r.status === "ready") {
+      const state = el("p", "Siap. Tekan Start Streaming di software, live tayang otomatis.");
+      card.append(state, copyRow("Server", r.rtmp_server), copyRow("Stream Key", r.stream_key),
+        button("Cek status", async () => { state.textContent = "Status Facebook: " + (await call("status", r.id)).status; }, "alt"),
+        button("Akhiri live", async () => {
+          if (!confirm("Akhiri live?")) return;
+          await call("end", r.id); await load();
+        }, "stop"),
+      );
+    } else {
+      card.append(el("p", "Selesai"));
+    }
+    return card;
+  }));
+}
+
+$("#login").onsubmit = async (e) => {
+  e.preventDefault();
+  const { error } = await db.auth.signInWithPassword(Object.fromEntries(new FormData(e.target)));
+  if (error) alert(error.message); else show();
+};
+
+$("#create").onsubmit = async (e) => {
+  e.preventDefault();
+  const v = Object.fromEntries(new FormData(e.target));
+  v.scheduled_at = v.scheduled_at ? new Date(v.scheduled_at).toISOString() : null;
+  const { error } = await db.from("fb_jadwal_live").insert(v);
+  if (error) return alert(error.message);
+  e.target.reset();
+  load();
+};
+
+async function show() {
+  const { data: { session } } = await db.auth.getSession();
+  $("#login").hidden = !!session;
+  $("#app").hidden = !session;
+  if (session) load();
+}
+show();
+</script>
+</body>
+</html>
