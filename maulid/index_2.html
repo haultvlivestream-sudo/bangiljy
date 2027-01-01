@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/logoihya7tv.png">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/maulid/maulid.css">
+<title>Maulid Simtudduror - IHYA' 7 TV</title>
+</head>
+<body>
+<header class="top"><img src="/logoihya7tv.png" alt=""><b>IHYA' 7 TV</b><button class="btn" data-size="-3" aria-label="Perkecil huruf">A−</button><button class="btn" data-size="3" aria-label="Perbesar huruf">A+</button><a class="btn" href="/maulid">Daftar</a></header>
+<main>
+<h1>Maulid Simtudduror</h1>
+<p class="sub">Habib Ali bin Muhammad Al-Habsyi</p>
+<div id="isi"><p class="sub">Memuat...</p></div>
+</main>
+<script>
+(() => {
+  let size = 30;
+  try { size = +localStorage.getItem("maulid-huruf") || 30; } catch (e) {}
+  const apply = () => document.documentElement.style.setProperty("--ar", size + "px");
+  apply();
+  document.querySelectorAll("[data-size]").forEach((b) => (b.onclick = () => {
+    size = Math.min(54, Math.max(21, size + +b.dataset.size));
+    apply();
+    try { localStorage.setItem("maulid-huruf", size); } catch (e) {}
+  }));
+  const isi = document.getElementById("isi");
+  const add = (parent, tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    parent.append(n);
+    return n;
+  };
+  fetch("/maulid/maulid-simtudduror/teks.txt", { cache: "no-cache" })
+    .then((r) => { if (!r.ok) throw 0; return r.text(); })
+    .then((text) => {
+      isi.textContent = "";
+      for (const line of text.split("\n").map((l) => l.trim())) {
+        if (!line || line.startsWith("#")) continue;
+        if (line.startsWith("==")) { add(isi, "h2", "", line.replace(/^=+\s*/, "")); continue; }
+        const parts = line.split("۞");
+        if (parts.length < 2) { const p = add(isi, "p", "ar", line); p.lang = "ar"; continue; }
+        const box = add(isi, "div", "bait ar");
+        box.lang = "ar";
+        parts.forEach((x) => add(box, "span", "", x.trim()));
+      }
+    })
+    .catch(() => (isi.textContent = "Teks gagal dimuat."));
+})();
+</script>
+</body>
+</html>
